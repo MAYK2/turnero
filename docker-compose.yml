@@ -1,0 +1,50 @@
+services:
+
+  # ─────────────────────────────────────────────
+  # Backend — FastAPI / Uvicorn
+  # ─────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gestionturnos_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "5055:8000"
+    networks:
+      - internal_net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend:/app     # Hot-reload durante desarrollo; quitar en producción
+
+  # ─────────────────────────────────────────────
+  # Frontend — Next.js
+  # ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gestionturnos_frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "5054:3000"
+    networks:
+      - internal_net
+    depends_on:
+      - backend
+
+# ─────────────────────────────────────────────
+# Redes
+# internal_net: Red bridge interna.
+# backend y db se comunican aquí sin exponer
+# puertos al host.
+# ─────────────────────────────────────────────
+networks:
+  internal_net:
+    driver: bridge
+    internal: false   # false permite que backend y frontend accedan a internet
